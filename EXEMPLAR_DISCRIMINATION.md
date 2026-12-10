@@ -167,6 +167,21 @@ and references must be recalibrated for that encoder.
    precision/backend, or image domain. Hash checks establish provenance, not
    generalization or scientific validity.
 
+For multiple visually similar target classes, start with one frozen binary
+configuration per class. Include the other target classes as hard negatives
+when appropriate, and evaluate each configuration on the same candidate
+population. Do not compare raw cosine scores across banks as if they were
+calibrated probabilities. If more than one class accepts a candidate, treat
+it as unresolved rather than choosing the highest score by default.
+
+For video editing, validate class identity and mask geometry separately.
+An accepted exemplar score is a decision about the crop, not proof that the
+mask excludes nearby objects or occluders. Inspect merged, partially occluded,
+and fragmented instances, and check frames without candidates independently
+when measuring recall. A downscaled viewing copy can show edit timing and
+visual continuity, but cannot establish exact preservation outside the mask
+at source resolution.
+
 The crop encoder uses the loaded detector's device. CUDA encoding explicitly uses
 BF16 autocast; a separately loaded CPU detector uses FP32 and needs separate
 validation. The repository's video predictor and crop-validation runner require
