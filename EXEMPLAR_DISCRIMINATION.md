@@ -182,6 +182,28 @@ when measuring recall. A downscaled viewing copy can show edit timing and
 visual continuity, but cannot establish exact preservation outside the mask
 at source resolution.
 
+### Track-level selection
+
+`concepts.track_evidence.select_track_label` combines comparable cosine scores
+for any caller-defined labels and one explicit negative label. Supply one row
+per distinct frame of an already associated track. Sample multiple poses or
+scales rather than many nearly identical frames; `sample_track_frames` can
+pick a bounded set from box sizes with a minimum spacing. The selector requires
+repeated, thresholded agreement and abstains on confident disagreement.
+
+```python
+from concepts.track_evidence import select_track_label
+
+decision = select_track_label(
+    {10: {"target": 0.91, "confuser": 0.72, "negative": 0.63},
+     30: {"target": 0.89, "confuser": 0.74, "negative": 0.65}},
+    negative_label="negative", min_similarity=0.85, min_margin=0.10, min_votes=2,
+)
+```
+
+Use caller-calibrated thresholds. This opt-in helper does not associate tracks,
+calibrate scores, change pixel support, or enable edits by default.
+
 The crop encoder uses the loaded detector's device. CUDA encoding explicitly uses
 BF16 autocast; a separately loaded CPU detector uses FP32 and needs separate
 validation. The repository's video predictor and crop-validation runner require
